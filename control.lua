@@ -29,32 +29,30 @@ local function isEqual(a, b)
 	return serpent.line(a, { comment = false }) == serpent.line(b, { comment = false })
 end
 
+-- Writes the stored limits to the player's character controller, whatever controller is active.
+-- Called on player creation, controller change, configuration change and after commands change the stored limits.
 local function apply_zoom_limits(player)
-	if not player.valid then return end
-	if player.controller_type == defines.controllers.cutscene or player.controller_type == defines.controllers.ghost then return end
+	if not (player and player.valid) then return end
 
 	storage.players = storage.players or {}
 	local plx = storage.players[player.index]
 	plx = plx or table.deepcopy(default); storage.players[player.index] = plx
 
 	if storage.shutdown then
-		if isEqual(player.zoom_limits, plx.zoom_limits) then
+		-- one-time cleanup: reset character limits that still match ours
+		if player.controller_type == defines.controllers.character and isEqual(player.zoom_limits, plx.zoom_limits) then
 			player.zoom_limits = {}
 		end
 		return
 	end
 
+	player.set_zoom_limits(defines.controllers.character, plx.zoom_limits)
 	if player.controller_type == defines.controllers.remote then
-		player.zoom_limits = {}
-	elseif player.controller_type == defines.controllers.character then
-		plx.zoom_limits = plx.zoom_limits or table.deepcopy(default.zoom_limits)
-		player.zoom_limits = plx.zoom_limits or {}
-	else
-		--TODO: if plx.controllers[player.controller_type].auto then end
+		player.zoom_limits = {} -- keep remote view vanilla, also clears limits left by other zoom mods
 	end
 end
 
-script.on_event(defines.events.on_player_controller_changed, function(e)
+script.on_event({ defines.events.on_player_controller_changed, defines.events.on_player_created }, function(e)
 	apply_zoom_limits(game.get_player(e.player_index))
 end)
 
