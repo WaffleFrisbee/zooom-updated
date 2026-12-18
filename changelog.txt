@@ -1,29 +1,18 @@
 ---------------------------------------------------------------------------------------------------
-Version: 3.0.5
+Version: 1.0.0
+Date: 2026-12-18
+  Info:
+    - Unofficial fork of Zooom 3.0.5 by Kuxynator, updated for Factorio 2.1.
+  Changes:
+    - Requires Factorio 2.1.
+    - Limits are applied to the character controller directly, so /zooom commands work from map view.
+    - Limits are applied when a player is created, so multiplayer joiners get them right away.
   Bugfixes:
-    - Fix a typo (thanks LargePrime)
----------------------------------------------------------------------------------------------------
-Version: 3.0.3
-  Changes:
-    - make parsing a number more robust. supports fractions like 1/256
----------------------------------------------------------------------------------------------------
-Version: 3.0.2
-  Features:
-    - add zooom command. use /zooom help for information
-    - clean deinstallation can be prepared with /zooom shutdown. use  /zooom shutdown help for more information
-    - limits can be changed. use zooom command
-    - chart view can be enabled/disabled. use zooom command
-  Changes:
-    - only character controller limits will be automaticaly changed (but editor/god can be changed manually)
-  Info:
-    - Quote from the Factorio API Docu: “Zoom limits may or may not reset to default any time the player controller changes.” Therefore, a clean uninstallation and a reset of all values cannot be guaranteed for all players and controllers. But there are tools available to set the limits manually. use /zooom shutdown to disable automatically changing the limits. after this command, the limits of each controller are reset once the next time it is used.
----------------------------------------------------------------------------------------------------
-Version: 3.0.1
-  Changes:
-    - exclude remote view from modification
-    - improved initialization
----------------------------------------------------------------------------------------------------
-Version: 3.0.0
-Date: 2025-05-05
-  Info:
-    - initial release
+    - /zooom reset now stores the reset.
+    - current-only is accepted by /zooom limits as documented.
+    - Distance mode used the closest value for the furthest limit.
+    - /zooom limits rejects zero, negative, infinite and invalid values instead of causing a script error.
+    - enable-chart showed true when it was off.
+    - enable-chart on/off no longer writes character limits onto the remote view.
+    - Fixed wrong command names and messages in help and activate output.
+    - Running /zooom from the server console no longer errors.

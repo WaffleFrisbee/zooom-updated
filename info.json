@@ -1,14 +1,16 @@
 {
-	"name": "Zooom",
-	"version": "3.0.5",
-	"title": "Zooom",
-	"author": "Kuxynator",
-	"description": "Ultra-slim, no-setup mod that expands zoom limits. Just install and zooom. Requires Factorio >=2.0.46",
-	"factorio_version": "2.0",
+	"name": "zooom-updated",
+	"version": "1.0.0",
+	"title": "Zooom Updated",
+	"author": "wafflefrisbee",
+	"description": "Expands zoom limits and zooms smoothly into chart view. Unofficial Factorio 2.1 fork of Zooom by Kuxynator. Use /zooom help.",
+	"factorio_version": "2.1",
 	"dependencies": [
-		"base >= 2.0.46",
+		"base >= 2.1.0",
+		"! Zooom",
 		"! Kux-Zooming",
 		"! ExtraZoom",
-		"! FarZoom_Cybin"
+		"! FarZoom_Cybin",
+		"! further-zoom"
 	]
 }

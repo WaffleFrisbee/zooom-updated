@@ -1,17 +1,19 @@
-# ZOOOM
+# Zooom Updated
 
-A small mod that expands zoom limits and brings back the pre-2.0 era – before everything got limited.  
+Unofficial fork of [Zooom](https://mods.factorio.com/mod/Zooom) by Kuxynator, updated for Factorio 2.1. Unlicense, like the original.
+
+A small mod that expands zoom limits and brings back the pre-2.0 era, before everything got limited.  
 Just install and zooom.
 
 ## Description
 
-This mod extends the zoom range in the world view, allowing you to see more of the world. It smoothly zooms into the schematic map view (like in 1.1), without switching to remote view. This change is applied to all views except the remote view, which remains unaffected to preserve the default behavior.
+This mod extends the zoom range in the world view, allowing you to see more of the world. It smoothly zooms into the schematic map view (like in 1.1), without switching to remote view. The remote view is left unchanged to preserve the default behavior.
 
 ## Effects
 
 - Extra zoom range in world view
 - Zoom smoothly into chart view (like in 1.1), without switching to remote view
-- Applies to all views except remote (character, and manually also for: editor, god, spectator)
+- Applied automatically to the character controller. Editor, god and spectator can be set manually with `current-only`.
 - If you __want more__, take a look at [Zooming Reinvented](https://mods.factorio.com/mod/Kux-ZoomRunning)
 
 ## Configuration
@@ -21,7 +23,7 @@ Use `/zooom help` to get an overview.
 
 ## Technical
 
-automaticaly applied to controller: character (manually: editor, god, spectator)
+Automatically applied to controller: character (manually: editor, god, spectator)
 ```
 closest = { zoom = 6 },
 furthest_game_view = { zoom = 0.21 },
@@ -31,23 +33,19 @@ The remote controller remains intentionally unchanged to preserve the default be
 
 ## Uninstallation
 
-Uninstallation is straightforward. However, some configured limit values may persist indefinitely.
+Factorio remembers zoom limits per controller type, so the extended limits stay in a save after the mod is removed. Run `/zooom shutdown` before removing Zooom Updated: the character controller's limits are reset once, the next time it is used.
 
-Quote from the Factorio API Docu: 
-> Zoom limits may or may not reset to default any time the player controller changes.
-
-Therefore, a clean uninstallation including a immediate reset of all changed limits cannot be guaranteed for all players and controllers. But there are tools available to set the limits manually. use `/zooom shutdown` to stop automatically changing the limits. After this command, the limits of each controller are reset once the next time it is used. 
-
-If Zooom has already been uninstalled. The default values can also be restored with `/c player.zoom_limits = {}`.
+If Zooom Updated has already been uninstalled, the default values can be restored with `/c game.player.set_zoom_limits(defines.controllers.character, {})`.
 
 ## Terminology
 |Term|Description |
 |---|----|
-|world view | The view showing full visual detail of the world – entities, terrain, animations |
-|chart view | The schematic map view – shows icons, connections, coverage, but not visual world detail.|
+|world view | The view showing full visual detail of the world: entities, terrain, animations |
+|chart view | The schematic map view: shows icons, connections, coverage, but not visual world detail.|
 |game view | The default view when controlling the player character. Technically: character-controller. Other controllers like editor, god, and spectator use similar views but are distinct internally.|
 |remote view | A view of a distant location without moving your character. Technically: remote-controller. Depending on the zoom level, it switches between world view and chart view.
 |map view| Ambiguous term: often refers to chart view, but sometimes means remote view depending on context.
 
 ## Credits
+Kuxynator for the original Zooom.  
 Big thanks to the Wube devs for finally making it configurable again!
