@@ -62,20 +62,22 @@ script.on_configuration_changed(function()
 	end
 end)
 
+-- Parses "0.5", "0,5" or "1/256". Returns nil unless the result is a positive finite number.
 local function parseNumber(s)
 	if not s then return nil end
 	s = s:gsub(",", ".")
-	local frac = s:match("^%s*(%d+)%s*/%s*(%d+)%s*$")
-	if frac then
+	local n
+	if s:match("^%s*(%d+)%s*/%s*(%d+)%s*$") then
 		local slash = s:find("/")
-		local num = tonumber(s:sub(1, slash - 1))
-		local den = tonumber(s:sub(slash + 1))
-		return num / den
+		n = tonumber(s:sub(1, slash - 1)) / tonumber(s:sub(slash + 1))
+	else
+		n = tonumber(s)
 	end
-	return tonumber(s)
+	return (n and n > 0 and n < math.huge) and n or nil
 end
 
 local function on_zoom_cmd(e)
+	if not e.player_index then return end -- server console
 	local player = game.get_player(e.player_index)
 	if not player then return end
 	storage.players = storage.players or {}
@@ -119,9 +121,9 @@ local function on_zoom_cmd(e)
 				local zoom_limits = {
 					closest = closest<20 and { zoom = closest } or { distance = closest, max_distance = closest },
 					furthest_game_view = closest<20 and { zoom = furthest_game } or { distance = furthest_game, max_distance = furthest_game },
-					furthest = closest<20 and { zoom = furthest } or { distance = closest, max_distance = furthest },
+					furthest = closest<20 and { zoom = furthest } or { distance = furthest, max_distance = furthest },
 				}
-				if controller == "current" then
+				if controller == "current" or controller == "current-only" then
 					player.zoom_limits = zoom_limits
 				else
 					plx.zoom_limits = zoom_limits
@@ -135,22 +137,24 @@ local function on_zoom_cmd(e)
 	elseif sub == "enable-chart" then
 		local value = args[2]
 		if not value then
-			player.print("enable-chart: " .. (not plx.enable_chart and "true" or tostring(plx.enable_chart)))
+			player.print("enable-chart: " .. tostring(plx.enable_chart ~= false))
 		elseif value == "true" or  value == "on" then
 			plx.enable_chart = true
 			plx.zoom_limits.furthest=table.deepcopy(default.zoom_limits.furthest)
 			player.print("enable-chart: true")
-			player.zoom_limits = table.deepcopy(plx.zoom_limits)
+			apply_zoom_limits(player)
 		elseif value == "false" or value == "off" then
 			plx.enable_chart = false
-			plx.zoom_limits.furthest=table.deepcopy(player.zoom_limits.furthest_game_view)
+			-- {} after "limits reset vanilla" has no stored value, fall back to the engine's
+			plx.zoom_limits.furthest=table.deepcopy(plx.zoom_limits.furthest_game_view or player.zoom_limits.furthest_game_view)
 			player.print("enable-chart: false")
-			player.zoom_limits = table.deepcopy(plx.zoom_limits)
+			apply_zoom_limits(player)
 		else
-			player.print("Invalid argument. Usage: [color=blue]/zooom switch-to-chart <true|false>[/color]")
+			player.print("Invalid argument. Usage: [color=blue]/zooom enable-chart <true|false>[/color]")
 		end
 	elseif sub == "reset" then
-		plx = table.deepcopy(default)
+		storage.players[e.player_index] = table.deepcopy(default)
+		apply_zoom_limits(player)
 	elseif sub == "shutdown" then
 		if not player.admin then player.print("You must be an admin to use this command!") return end
 		local action = args[2]
@@ -158,7 +162,7 @@ local function on_zoom_cmd(e)
 			player.print(table.concat({
 				"Zooom shutdown command help",
 				"  [color=blue]/zooom shutdown[/color] will reset all limits for all players to vanilla defaults.",
-				"  This happens for each pleaer as soon as a controller switch is detected.",
+				"  This happens for each player as soon as a controller switch is detected.",
 				"  After this final one-time reset, no limits will be set automatically anymore."
 			}, "\n"))
 		elseif action == nil then
@@ -170,12 +174,11 @@ local function on_zoom_cmd(e)
 	elseif sub == "activate" then
 		if not player.admin then player.print("You must be an admin to use this command!") return end
 		local action = args[2]
-		if action == "help" then
-		elseif action == nil then
+		if action == nil then
 			storage.shutdown = false
-			game.print("[color=green]Zooom shutdown in progress.[/color] ")
+			game.print("[color=green]Zooom reactivated.[/color]")
 		else
-			player.print("Unknown shutdown subcommand. Usage [color=blue]/zooom activate [help][/color]")
+			player.print("Unknown activate subcommand. Usage [color=blue]/zooom activate[/color]")
 		end
 	else
 		player.print(table.concat({
