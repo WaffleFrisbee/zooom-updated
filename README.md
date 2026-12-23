@@ -19,7 +19,7 @@ This mod extends the zoom range in the world view, allowing you to see more of t
 ## Configuration
 
 To avoid the creation of countless forks that only set different values, the "no config" concept has been removed, and a `/zooom` command was introduced instead. This can be used to change most values.  
-Use `/zooom help` to get an overview.
+Use `/zooom help` to get an overview, or open the Zooom page in [Informatron](https://mods.factorio.com/mod/informatron) if you have it installed.
 
 ## Technical
 

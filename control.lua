@@ -197,3 +197,18 @@ local function on_zoom_cmd(e)
 end
 
 commands.add_command("zooom", "Zooom settings. use [color=blue]/zooom help[/color] for more information", on_zoom_cmd)
+
+-- Informatron page. Informatron finds it through these two functions, so no dependency is needed.
+-- Text is in locale/en/strings.cfg; the menu and title keys there must match the interface name.
+remote.add_interface("zooom-updated", {
+	informatron_menu = function() return {} end, -- main page only, no sub-pages
+	informatron_page_content = function(data)
+		if data.page_name ~= "zooom-updated" then return end
+		local element = data.element
+		element.add { type = "label", caption = { "zooom-updated.page_intro" } }
+		for _, section in ipairs({ "limits", "chart", "other", "admin" }) do
+			element.add { type = "label", caption = { "zooom-updated.page_" .. section .. "_heading" }, style = "heading_1_label" }
+			element.add { type = "label", caption = { "zooom-updated.page_" .. section } }
+		end
+	end
+})
